@@ -5,12 +5,9 @@ LINK: https://theplayvault.github.io/rigempire/
 RIG EMPIRE is a single-file browser tycoon and simulation game where you build gaming PCs and server racks, wire up power and gigabit networking, mine cryptocurrency, manage breaker box loads and recurring electricity bills, train mining AI tiers, expand into larger properties, and climb the online leaderboard toward $1 Quadrillion ($1Q).
 
 Latest Update
-Version 2
-Improved prices
-Increased win goal
-Fixed sign in
-More realistic pc building
-Added rackable servers
+Version 3
+Major fix
+Pcs wouldnt build
 
 Features
 
