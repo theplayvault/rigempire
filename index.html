@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RIG EMPIRE: Modern PC & Crypto Studio</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #11182c;
+    --panel-2: #18223d;
+    --border: #27355d;
+    --text: #eef2ff;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #a855f7;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top Bar */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: #0d1426;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand { font-weight: 800; letter-spacing: 0.5px; color: var(--accent); font-size: 15px; }
+  .stats { display: flex; gap: 10px; align-items: center; font-size: 12px; flex-wrap: wrap; }
+  .stat { background: var(--panel); border: 1px solid var(--border); padding: 5px 9px; border-radius: 8px; }
+  .stat strong { color: #fff; }
+  .top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+  button {
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    cursor: pointer;
+    transition: transform .06s, border-color .15s, background .15s;
+  }
+  button:hover { border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: #0284c7; border-color: #38bdf8; }
+  button.green { background: #15803d; border-color: #22c55e; }
+  button.danger { background: #7f1d1d; border-color: #ef4444; }
+  button.amber { background: #92400e; border-color: #f59e0b; }
+  button.purple { background: #6b21a8; border-color: #a855f7; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Layout */
+  .main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    min-height: 0;
+  }
+
+  /* Sidebar */
+  aside {
+    background: #0e162a;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    padding: 9px 2px;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    color: var(--muted);
+    background: #0c1222;
+    border-right: 1px solid var(--border);
+  }
+  .tab:last-child { border-right: none; }
+  .tab.active { color: #fff; background: var(--panel); border-bottom: 2px solid var(--accent); }
+  .filter-bar {
+    display: flex;
+    gap: 4px;
+    padding: 8px 12px 0;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 4px 7px;
+    font-size: 10px;
+    border-radius: 6px;
+    background: #0c1222;
+    color: var(--muted);
+  }
+  .filter-btn.active {
+    background: #1e293b;
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .side-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+  }
+  .card-title { font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 4px; gap: 6px; }
+  .card-sub { color: var(--muted); font-size: 11px; margin-bottom: 8px; line-height: 1.35; }
+  .card-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .draggable-part { cursor: grab; border-left: 3px solid var(--accent); }
+  .draggable-part:active { cursor: grabbing; }
+
+  /* Room Area & Backgrounds */
+  .stage-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .canvas-container {
+    position: relative;
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .room-bg-0 {
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 64px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 64px),
+      linear-gradient(180deg, #4b5563 0%, #374151 55%, #1f2937 100%);
+  }
+  .room-bg-1 {
+    background:
+      radial-gradient(circle at 20% 10%, rgba(168,85,247,0.14), transparent 45%),
+      linear-gradient(180deg, #1e1b4b 0%, #111827 65%, #090d16 100%);
+  }
+  .room-bg-2 {
+    background:
+      repeating-linear-gradient(45deg, rgba(245,158,11,0.04) 0 12px, transparent 12px 24px),
+      linear-gradient(180deg, #1e293b 0%, #0f172a 70%, #070b14 100%);
+  }
+  .room-bg-3 {
+    background:
+      radial-gradient(circle at 80% 15%, rgba(56,189,248,0.14), transparent 45%),
+      linear-gradient(180deg, #0f172a 0%, #111827 70%, #050811 100%);
+  }
+  .room-bg-4 {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(34,197,94,0.14), transparent 50%),
+      linear-gradient(180deg, #091326 0%, #070c18 75%, #03060c 100%);
+  }
+
+  /* Garage-Only Decorative Props (Drill & Screws) */
+  .garage-decor-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .deco-item {
+    position: absolute;
+    opacity: 0.78;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
+  }
+
+  /* Garage Workbench & Top Router */
+  .workbench {
+    position: relative;
+    z-index: 3;
+    width: 390px;
+    max-width: 96%;
+    background: linear-gradient(180deg, #b48246 0%, #8c5d27 100%);
+    border: 2px solid #5c3a14;
+    border-radius: 10px;
+    padding: 10px 16px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    margin-bottom: 24px;
+  }
+  .workbench-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #fef3c7;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: 0.85;
+  }
+  .router-box {
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 1px solid #38bdf8;
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  }
+  .router-leds { display: flex; gap: 6px; }
+  .led { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: blink 1.4s infinite alternate; }
+  .led.blue { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: .4s; }
+  @keyframes blink { from { opacity: 0.4; } to { opacity: 1; } }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    border: 1px solid #f59e0b;
+    color: #fcd34d;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  #toast.show { opacity: 1; }
+
+  .port {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 2px solid #475569;
+    background: #0b1020;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    transition: transform .1s, border-color .1s, box-shadow .1s;
+  }
+  .port:hover { transform: scale(1.15); border-color: #fff; }
+  .port.pwr { border-color: #f59e0b; }
+  .port.eth { border-color: #38bdf8; }
+  .port.connected.pwr { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+  .port.connected.eth { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+  .port.selected { box-shadow: 0 0 0 3px rgba(255,255,255,0.65); }
+
+  /* Slots Grid */
+  .slots-grid {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+    gap: 18px;
+    width: 100%;
+    max-width: 1180px;
+    margin-top: 4px;
+  }
+  .slot-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .rig-bay {
+    width: 100%;
+    background: rgba(17, 24, 44, 0.9);
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    transition: border-color .15s, background .15s;
+  }
+  .rig-bay.drag-over {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .rig-bay.running {
+    border-style: solid;
+    border-color: var(--green);
+    box-shadow: 0 0 22px rgba(34, 197, 94, 0.18);
+  }
+  .rig-bay.tripped {
+    border-style: solid;
+    border-color: var(--red);
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.25);
+  }
+  .rig-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* Visual Gaming PC Chassis */
+  .pc-chassis {
+    height: 192px;
+    border-radius: 10px;
+    background: #0d121f;
+    border: 2px solid #2b354f;
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    padding: 6px;
+    gap: 6px;
+  }
+  .pc-chassis.has-case {
+    border-color: #64748b;
+    background: linear-gradient(145deg, #131a2d, #0a0f1c);
+    box-shadow: inset 0 0 18px rgba(0,0,0,0.65);
+  }
+  .pc-chassis.no-case {
+    border-style: dashed;
+    border-color: #334155;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    font-size: 11px;
+    text-align: center;
+    padding: 12px;
+  }
+  .rgb-bar {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #38bdf8, #a855f7, #22c55e);
+    opacity: 0.2;
+  }
+  .running .rgb-bar { opacity: 1; animation: rgbHue 2.5s linear infinite; }
+  @keyframes rgbHue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+
+  .pc-interior {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-left: 4px;
+    gap: 4px;
+  }
+  .mobo {
+    flex: 1;
+    background: #161f33;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .mobo-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .cpu-socket {
+    width: 46px;
+    height: 42px;
+    border-radius: 6px;
+    border: 1px dashed #475569;
+    background: #0b1020;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    color: #64748b;
+    text-align: center;
+  }
+  .cpu-socket.filled {
+    border: 1px solid #38bdf8;
+    background: radial-gradient(circle, #1e293b, #0f172a);
+    color: #e0f2fe;
+  }
+  .cpu-fan {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #38bdf8;
+  }
+  .running .cpu-fan { animation: spin 1s linear infinite; }
+
+  .ram-slots { display: flex; gap: 3px; height: 42px; }
+  .ram-stick {
+    width: 12px;
+    border-radius: 3px;
+    border: 1px dashed #475569;
+    background: #0b1020;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    font-size: 7px;
+  }
+  .ram-stick.filled {
+    border: 1px solid #a855f7;
+    background: linear-gradient(180deg, #a855f7, #38bdf8 45%, #1e293b 100%);
+    color: #fff;
+  }
+
+  .nvme-row { display: flex; gap: 4px; }
+  .nvme-stick {
+    flex: 1;
+    height: 15px;
+    border-radius: 3px;
+    border: 1px dashed #475569;
+    background: #0b1020;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5px;
+    font-size: 8px;
+    color: #64748b;
+  }
+  .nvme-stick.filled {
+    border: 1px solid #38bdf8;
+    background: #0c2438;
+    color: #bae6fd;
+  }
+
+  .gpu-bay { display: flex; flex-direction: column; gap: 3px; }
+  .gpu-card {
+    height: 19px;
+    border-radius: 4px;
+    border: 1px dashed #475569;
+    background: #0b1020;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    font-size: 9px;
+    color: #64748b;
+  }
+  .gpu-card.filled {
+    border: 1px solid #22c55e;
+    background: linear-gradient(90deg, #0f172a, #1e293b);
+    color: #dcfce7;
+  }
+
+  .psu-shroud {
+    height: 24px;
+    border-radius: 5px;
+    border: 1px dashed #475569;
+    background: #0b1020;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 9px;
+    color: #64748b;
+  }
+  .psu-shroud.filled {
+    border: 1px solid #f59e0b;
+    background: #171e2e;
+    color: #fde68a;
+  }
+  .psu-shroud.underpowered {
+    border-color: var(--red);
+    color: #fca5a5;
+  }
+
+  .front-fans {
+    width: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+  }
+  .fan {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #475569;
+    position: relative;
+  }
+  .fan::before, .fan::after {
+    content: "";
+    position: absolute;
+    background: #64748b;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .fan::before { width: 9px; height: 2px; }
+  .fan::after { width: 2px; height: 9px; }
+  .running .fan {
+    border-color: #38bdf8;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* Rackable Server Case & Server Motherboard Visual */
+  .rack-chassis {
+    height: 192px;
+    border-radius: 10px;
+    background: #0a0f1d;
+    border: 2px solid #64748b;
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    justify-content: space-between;
+    position: relative;
+  }
+  .server-mobo-box {
+    border-radius: 6px;
+    border: 1px solid #a855f7;
+    background: #16132b;
+    padding: 4px 7px;
+    font-size: 9px;
+    color: #e9d5ff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .blade-slot {
+    flex: 1;
+    border-radius: 5px;
+    border: 1px dashed #334155;
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 9px;
+    color: #64748b;
+  }
+  .blade-slot.filled {
+    border: 1px solid #38bdf8;
+    background: linear-gradient(90deg, #0f172a, #1e293b);
+    color: #e0f2fe;
+  }
+  .blade-led { width: 6px; height: 6px; border-radius: 50%; background: #334155; }
+  .running .blade-slot.filled .blade-led { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+
+  .rm-btn {
+    color: #f87171;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0 3px;
+    font-size: 11px;
+    line-height: 1;
+  }
+  .rm-btn:hover { color: #ef4444; }
+  .case-rm {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 9px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: #f87171;
+    cursor: pointer;
+    z-index: 4;
+  }
+
+  .rig-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  /* Wall Outlet under each slot */
+  .outlet {
+    width: 132px;
+    height: 30px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 9px;
+    color: #cbd5e1;
+  }
+  .outlet.tripped {
+    border-color: var(--red);
+    background: #3b0d14;
+    color: #fca5a5;
+  }
+  .outlet.warning {
+    border-color: var(--amber);
+    background: #3b2a0b;
+    color: #fde68a;
+  }
+  .outlet-warn-text {
+    font-size: 9px;
+    color: #fbbf24;
+    font-weight: 700;
+    margin-top: 2px;
+    text-align: center;
+  }
+
+  /* Wire SVG Layer */
+  #wireSvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Shortcuts Footer */
+  footer {
+    background: #0d1426;
+    border-top: 1px solid var(--border);
+    padding: 7px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .kbd {
+    display: inline-block;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: #fff;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .mode-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    background: #1e293b;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .mode-pill.pwr { border-color: var(--amber); color: #fcd34d; }
+  .mode-pill.eth { border-color: var(--accent); color: #7dd3fc; }
+
+  /* Modals */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 20px;
+    width: 380px;
+    max-width: 92vw;
+    color: #f8fafc;
+  }
+  .modal h3 { margin: 0 0 8px; }
+  .modal input {
+    width: 100%;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+  }
+  .warn-box {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  /* Leaderboard Table */
+  .lb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 330px;
+    overflow-y: auto;
+    margin: 10px 0 12px;
+  }
+  .lb-row {
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #18223d;
+    border: 1px solid #27355d;
+    font-size: 12px;
+  }
+  .lb-row.rank-1 { border-color: #facc15; background: rgba(250, 204, 21, 0.12); }
+  .lb-row.rank-2 { border-color: #cbd5e1; background: rgba(203, 213, 225, 0.10); }
+  .lb-row.rank-3 { border-color: #fb923c; background: rgba(251, 146, 60, 0.10); }
+  .lb-row.me { box-shadow: 0 0 0 1px #38bdf8 inset; }
+  .lb-rank { font-weight: 800; color: #94a3b8; }
+  .lb-row.rank-1 .lb-rank { color: #facc15; }
+  .lb-row.rank-2 .lb-rank { color: #e2e8f0; }
+  .lb-row.rank-3 .lb-rank { color: #fb923c; }
+  .lb-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb-cash { font-weight: 800; color: #4ade80; }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<header>
+  <div class="brand">RIG EMPIRE</div>
+  <div class="stats">
+    <div class="stat">Cash: <strong id="uiCash">$0</strong></div>
+    <div class="stat">Crypto: <strong id="uiCrypto">0.000000</strong></div>
+    <div class="stat">Hashrate: <strong id="uiHash">0 H/s</strong></div>
+    <div class="stat">~Hash/s: <strong id="uiHashRate">0 H/s/s</strong></div>
+    <div class="stat">Bill in: <strong id="uiBillTimer">60s</strong></div>
+    <div class="stat">Goal: <strong>$1Q</strong></div>
+  </div>
+  <div class="top-actions">
+    <button id="btnSpeed">Speed: 1x</button>
+    <button id="leaderboardOpenBtn" class="amber">🏆 Board</button>
+    <button id="cloudAuthOpenBtn" class="primary">☁️ Sign In / Cloud Save</button>
+  </div>
+</header>
+
+<div class="main">
+  <aside>
+    <div class="tabs">
+      <div class="tab active" data-tab="shop">Shop</div>
+      <div class="tab" data-tab="owned">Bag(<span id="ownedCount">0</span>)</div>
+      <div class="tab" data-tab="servers">Rack</div>
+      <div class="tab" data-tab="crypto">Crypto</div>
+      <div class="tab" data-tab="ai">AI</div>
+      <div class="tab" data-tab="breaker">Box</div>
+    </div>
+    <div id="filterBar" class="filter-bar"></div>
+    <div class="side-content" id="sideContent"></div>
+  </aside>
+
+  <div class="stage-wrap">
+    <div class="canvas-container room-bg-0" id="stageContainer">
+      <!-- Garage-Only Decorative Drills & Screws -->
+      <div class="garage-decor-layer" id="garageDecor">
+        <svg class="deco-item" style="left:22px;bottom:24px;transform:rotate(-18deg);" width="52" height="36" viewBox="0 0 64 44">
+          <rect x="6" y="10" width="32" height="14" rx="3" fill="#f59e0b"/>
+          <rect x="38" y="13" width="14" height="8" rx="1" fill="#94a3b8"/>
+          <line x1="52" y1="17" x2="62" y2="17" stroke="#cbd5e1" stroke-width="3"/>
+          <polygon points="18,24 28,24 24,40 12,40" fill="#1e293b"/>
+        </svg>
+        <svg class="deco-item" style="right:28px;bottom:28px;transform:rotate(14deg);" width="46" height="32" viewBox="0 0 56 38">
+          <g transform="translate(8,6) rotate(25)">
+            <rect x="0" y="0" width="18" height="4" fill="#cbd5e1"/>
+            <rect x="-2" y="-2" width="4" height="8" fill="#94a3b8"/>
+          </g>
+          <g transform="translate(26,16) rotate(-35)">
+            <rect x="0" y="0" width="18" height="4" fill="#cbd5e1"/>
+            <rect x="-2" y="-2" width="4" height="8" fill="#94a3b8"/>
+          </g>
+          <g transform="translate(14,24) rotate(5)">
+            <rect x="0" y="0" width="16" height="4" fill="#94a3b8"/>
+            <rect x="-2" y="-2" width="4" height="8" fill="#64748b"/>
+          </g>
+        </svg>
+        <svg class="deco-item" style="left:28px;top:110px;transform:rotate(22deg);" width="42" height="30" viewBox="0 0 64 44">
+          <rect x="6" y="10" width="32" height="14" rx="3" fill="#eab308"/>
+          <rect x="38" y="13" width="14" height="8" rx="1" fill="#94a3b8"/>
+          <line x1="52" y1="17" x2="62" y2="17" stroke="#cbd5e1" stroke-width="3"/>
+          <polygon points="18,24 28,24 24,40 12,40" fill="#1e293b"/>
+        </svg>
+        <svg class="deco-item" style="right:34px;top:125px;transform:rotate(-28deg);" width="32" height="22" viewBox="0 0 56 38">
+          <g transform="translate(10,12) rotate(15)">
+            <rect x="0" y="0" width="22" height="5" fill="#cbd5e1"/>
+            <rect x="-3" y="-2" width="5" height="9" fill="#94a3b8"/>
+          </g>
+        </svg>
+      </div>
+
+      <svg id="wireSvg"></svg>
+
+      <!-- Plywood Workbench with Top Ethernet Router -->
+      <div class="workbench" id="workbench">
+        <div class="workbench-label">Plywood Workbench • Core Router</div>
+        <div class="router-box" id="mainRouter">
+          <div>
+            <div style="font-weight:800;font-size:12px;color:#38bdf8;">CORE GIGABIT ROUTER</div>
+            <div style="font-size:10px;color:#94a3b8;">Ethernet [E] • Price scales by length</div>
+          </div>
+          <div class="router-leds">
+            <div class="led"></div>
+            <div class="led blue"></div>
+            <div class="led"></div>
+          </div>
+          <div class="port eth" id="routerPort" title="Router Ethernet Port" onclick="handlePortClick('router', null, 'eth')">E</div>
+        </div>
+      </div>
+
+      <!-- Slots -->
+      <div class="slots-grid" id="slotsGrid"></div>
+    </div>
+
+    <footer>
+      <div>
+        <span class="kbd">P</span>Power Wire
+        &nbsp; <span class="kbd">E</span>Ethernet Wire
+        &nbsp; <span class="kbd">F</span>Speed 1x/5x
+        &nbsp; <span class="kbd">ESC</span>Cancel Wire
+      </div>
+      <div id="modePill" class="mode-pill">Mode: Build / Drag Parts</div>
+    </footer>
+  </div>
+</div>
+
+<!-- Online Leaderboard Modal -->
+<div id="leaderboardModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>🏆 Online Leaderboard (Top 10)</h3>
+    <p id="lbStatus" style="font-size:12px;color:#94a3b8;margin:0;">Click Refresh to load the latest rankings.</p>
+    <div id="lbList" class="lb-list"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="primary" style="flex:1" onclick="loadLeaderboard()">Refresh</button>
+      <button style="flex:1" onclick="document.getElementById('leaderboardModal').style.display='none'">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cloud Auth Modal -->
+<div id="cloudAuthModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>☁️ Rig Empire Cloud Save</h3>
+    <div class="warn-box">
+      ⚠️ <strong>Do NOT reuse real passwords or PINs</strong> (like your phone, bank, or email PIN).
+      Use a random <strong>5+ digit number</strong> just for this game.
+    </div>
+    <p id="cloudStatus" style="font-size:12px;color:#94a3b8;margin:0 0 10px;">Not signed in.</p>
+    <input id="cloudUser" placeholder="Username (min 3 chars)" />
+    <input id="cloudPass" type="password" inputmode="numeric" pattern="[0-9]{5,}"
+      placeholder="Numeric PIN (5+ digits, 0–9 only)"
+      oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <button class="primary" style="flex:1" onclick="cloudAction('login')">Sign In</button>
+      <button class="green" style="flex:1" onclick="cloudAction('register')">Sign Up</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <button id="cloudSaveBtn" style="flex:1" disabled onclick="cloudAction('save')">Save Now</button>
+      <button id="cloudSignOutBtn" style="flex:1" disabled onclick="cloudSignOut()">Sign Out</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;margin-bottom:10px;cursor:pointer;">
+      <input type="checkbox" id="cloudAutoSave" style="width:auto;margin:0;" checked />
+      Auto-save to cloud every 30s while signed in
+    </label>
+    <button style="width:100%;" onclick="document.getElementById('cloudAuthModal').style.display='none'">Close</button>
+  </div>
+</div>
+
+<!-- Win Modal (Hidden by default; only shown when cash >= 1e15 in final room) -->
+<div id="winModal" class="modal-backdrop">
+  <div class="modal" style="text-align:center;">
+    <h2 style="color:#4ade80;margin-top:0;">🏆 EMPIRE COMPLETE!</h2>
+    <p style="font-size:13px;color:#cbd5e1;">You reached <strong>$1 Quadrillion</strong> and conquered the Large Warehouse!</p>
+    <button class="primary" onclick="document.getElementById('winModal').style.display='none'">Keep Playing</button>
+  </div>
+</div>
+
+<script>
+const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbyvPYskPHz5up5-nxl1t__dhIruK5uEl_wSmVCqzaRMP-RO8BGcuie4cxHSfxNrrA/exec";
+const SAVE_KEY = "rigEmpireSave_v4";
+
+const PART_LIMITS = {
+  case: 1,
+  cpu: 1,
+  psu: 1,
+  ram: 2,
+  nvme: 2,
+  gpu: 2,
+  rackCase: 1,
+  serverMobo: 1,
+  blade: 4,
+};
+
+const AI_TIERS = [
+  { tier: 0, name: "Mining AI v0.5 (Untrained)", capHash: 1500, trainCost: 0 },
+  { tier: 1, name: "Mining AI v1.0 (Heuristic)", capHash: 12000, trainCost: 1500000 },
+  { tier: 2, name: "Mining AI v2.0 (Neural)", capHash: 120000, trainCost: 85000000 },
+  { tier: 3, name: "Mining AI v3.0 (Deep Pool)", capHash: 1500000, trainCost: 6500000000 },
+  { tier: 4, name: "Mining AI v4.0 (Cluster)", capHash: 25000000, trainCost: 850000000000 },
+  { tier: 5, name: "Mining AI v5.0 (Unlimited)", capHash: Infinity, trainCost: 95000000000000 },
+];
+
+const PARTS_CATALOG = [
+  { id: "case1", type: "case", name: "Garage Steel Case", price: 2200, watts: 0, hash: 0 },
+  { id: "case2", type: "case", name: "Tempered Glass Mesh", price: 18000, watts: 0, hash: 0 },
+  { id: "case3", type: "case", name: "Dual-Chamber RGB Tower", price: 185000, watts: 0, hash: 0 },
+  { id: "case4", type: "case", name: "Open-Frame Mining Rig", price: 2400000, watts: 0, hash: 0 },
+
+  { id: "cpu1", type: "cpu", name: "Ryzen 5 Gaming CPU", price: 3800, watts: 120, hash: 120 },
+  { id: "cpu2", type: "cpu", name: "Core i7 Turbo CPU", price: 34000, watts: 210, hash: 380 },
+  { id: "cpu3", type: "cpu", name: "Ryzen 9 Pro CPU", price: 340000, watts: 310, hash: 1100 },
+  { id: "cpu4", type: "cpu", name: "Core i9 Extreme CPU", price: 4200000, watts: 430, hash: 3400 },
+  { id: "cpu5", type: "cpu", name: "Threadripper Workstation", price: 58000000, watts: 560, hash: 11500 },
+
+  { id: "gpu0", type: "gpu", name: "GTX 1660 Super", price: 5200, watts: 180, hash: 260 },
+  { id: "gpu1", type: "gpu", name: "RTX 4060 Ti", price: 48000, watts: 260, hash: 850 },
+  { id: "gpu2", type: "gpu", name: "RX 7900 XT", price: 520000, watts: 410, hash: 2900 },
+  { id: "gpu3", type: "gpu", name: "RTX 4090 OC", price: 6800000, watts: 580, hash: 9800 },
+  { id: "gpu4", type: "gpu", name: "RTX 5090 Liquid", price: 95000000, watts: 740, hash: 36000 },
+  { id: "gpu5", type: "gpu", name: "DataCenter H100 Card", price: 1400000000, watts: 880, hash: 145000 },
+
+  { id: "ram1", type: "ram", name: "16GB DDR4 Kit", price: 1600, watts: 20, hash: 60 },
+  { id: "ram2", type: "ram", name: "32GB DDR5 RGB", price: 14500, watts: 35, hash: 180 },
+  { id: "ram3", type: "ram", name: "64GB DDR5 Dominator", price: 155000, watts: 55, hash: 620 },
+  { id: "ram4", type: "ram", name: "128GB ECC Pro Kit", price: 2100000, watts: 85, hash: 2100 },
+
+  { id: "nvme1", type: "nvme", name: "1TB PCIe 4.0 NVMe", price: 2500, watts: 15, hash: 90 },
+  { id: "nvme2", type: "nvme", name: "2TB Gen5 NVMe SSD", price: 24000, watts: 25, hash: 320 },
+  { id: "nvme3", type: "nvme", name: "4TB Enterprise NVMe", price: 265000, watts: 35, hash: 1150 },
+  { id: "nvme4", type: "nvme", name: "8TB RAID-Ready NVMe", price: 3600000, watts: 50, hash: 4100 },
+
+  // PSUs: `watts` = power drawn from wall outlet; `maxWatts` = max PC component load supported
+  { id: "psu1", type: "psu", name: "650W Bronze PSU", price: 2200, watts: 650, maxWatts: 650, hash: 0 },
+  { id: "psu2", type: "psu", name: "850W Gold PSU", price: 19000, watts: 850, maxWatts: 850, hash: 0 },
+  { id: "psu3", type: "psu", name: "1200W Platinum PSU", price: 195000, watts: 1200, maxWatts: 1200, hash: 0 },
+  { id: "psu4", type: "psu", name: "1600W Titanium PSU", price: 2600000, watts: 1600, maxWatts: 1600, hash: 0 },
+  { id: "psu5", type: "psu", name: "2400W Workstation PSU", price: 28000000, watts: 2400, maxWatts: 2400, hash: 0 },
+];
+
+const SERVER_CATALOG = [
+  { id: "rackCase1", type: "rackCase", name: "42U Rackable Server Case", price: 18000000, watts: 0, hash: 0, minRoom: 2 },
+  { id: "rackCase2", type: "rackCase", name: "42U Heavy Liquid Rack Case", price: 450000000, watts: 0, hash: 0, minRoom: 3 },
+  { id: "serverMobo1", type: "serverMobo", name: "Dual-Socket Rack Motherboard", price: 28000000, watts: 250, hash: 0, minRoom: 2 },
+  { id: "serverMobo2", type: "serverMobo", name: "Quad-Link Enterprise Rack Board", price: 750000000, watts: 450, hash: 0, minRoom: 3 },
+  { id: "blade1", type: "blade", name: "T1 Miner Blade", price: 65000000, watts: 900, hash: 42000, minRoom: 2 },
+  { id: "blade2", type: "blade", name: "T2 Hydro Blade", price: 1800000000, watts: 1600, hash: 290000, minRoom: 3 },
+  { id: "blade3", type: "blade", name: "T3 Quantum Blade", price: 55000000000, watts: 2800, hash: 2200000, minRoom: 4 },
+  { id: "blade4", type: "blade", name: "T4 Singularity Blade", price: 1600000000000, watts: 4500, hash: 18500000, minRoom: 4 },
+];
+
+const ROOMS = [
+  { id: 0, name: "Garage", slots: 2, price: 0 },
+  { id: 1, name: "Loft Apartment", slots: 4, price: 2500000 },
+  { id: 2, name: "Small Warehouse", slots: 6, price: 250000000 },
+  { id: 3, name: "Medium Warehouse", slots: 8, price: 25000000000 },
+  { id: 4, name: "Large Warehouse", slots: 10, price: 2500000000000 },
+];
+
+let state = defaultState();
+let currentTab = "shop";
+let shopFilter = "all";
+let wireMode = null;
+let selectedPort = null;
+let speed = 1;
+let cloudSession = { username: null, password: null };
+let hasShownWin = false;
+let toastTimer = null;
+let lastHashSnapshot = 0;
+let approxHashPerSec = 0;
+
+function defaultState() {
+  return {
+    cash: 25000,
+    crypto: 0,
+    cryptoPrice: 1200,
+    autoSellEnabled: false,
+    autoSellTarget: 2500,
+    aiTier: 0,
+    roomIdx: 0,
+    outletMaxWatts: 1200,
+    billSecondsLeft: 60,
+    lastBillAmount: 0,
+    inventory: [
+      { uid: makeUid(), id: "case1", type: "case", name: "Garage Steel Case", price: 2200, watts: 0, hash: 0 },
+      { uid: makeUid(), id: "cpu1", type: "cpu", name: "Ryzen 5 Gaming CPU", price: 3800, watts: 120, hash: 120 },
+      { uid: makeUid(), id: "gpu0", type: "gpu", name: "GTX 1660 Super", price: 5200, watts: 180, hash: 260 },
+      { uid: makeUid(), id: "ram1", type: "ram", name: "16GB DDR4 Kit", price: 1600, watts: 20, hash: 60 },
+      { uid: makeUid(), id: "nvme1", type: "nvme", name: "1TB PCIe 4.0 NVMe", price: 2500, watts: 15, hash: 90 },
+      { uid: makeUid(), id: "psu1", type: "psu", name: "650W Bronze PSU", price: 2200, watts: 650, maxWatts: 650, hash: 0 },
+    ],
+    slots: [
+      { isRack: false, parts: [], powered: false, ethernet: false, on: false, tripped: false },
+      { isRack: false, parts: [], powered: false, ethernet: false, on: false, tripped: false },
+    ],
+  };
+}
+
+function makeUid() {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+function fmt(n) {
+  if (n >= 1e15) return "$" + (n / 1e15).toFixed(2) + "Q";
+  if (n >= 1e12) return "$" + (n / 1e12).toFixed(2) + "T";
+  if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+  if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+  return "$" + Math.floor(n).toLocaleString();
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[ch]);
+}
+
+function getSlotPsu(slot) {
+  return slot.parts.find(p => p.type === "psu") || null;
+}
+
+function slotComponentWatts(slot) {
+  return slot.parts
+    .filter(p => p.type !== "psu")
+    .reduce((s, p) => s + (p.watts || 0), 0);
+}
+
+function slotOutletWatts(slot) {
+  if (slot.tripped) return 0;
+  if (slot.isRack) return slotComponentWatts(slot);
+  const psu = getSlotPsu(slot);
+  return psu ? (psu.watts || psu.maxWatts || 0) : 0;
+}
+
+function isPsuSufficient(slot) {
+  if (slot.isRack) return true;
+  const psu = getSlotPsu(slot);
+  if (!psu) return false;
+  const cap = psu.maxWatts || psu.watts || 0;
+  return cap >= slotComponentWatts(slot);
+}
+
+function slotRawHash(slot) {
+  if (!slot.on || !slot.powered || !slot.ethernet || slot.tripped) return 0;
+  if (slot.isRack && !slot.parts.some(p => p.type === "serverMobo")) return 0;
+  if (!slot.isRack && !isPsuSufficient(slot)) return 0;
+  return slot.parts.reduce((s, p) => s + (p.hash || 0), 0);
+}
+
+function effectiveHash() {
+  const raw = state.slots.reduce((sum, s) => sum + slotRawHash(s), 0);
+  const cap = AI_TIERS[state.aiTier]?.capHash ?? Infinity;
+  return Math.min(raw, cap);
+}
+
+function canTurnOn(slot) {
+  if (!slot.powered || !slot.ethernet || slot.tripped) return false;
+  if (slotOutletWatts(slot) > state.outletMaxWatts) return false;
+  if (slot.isRack) {
+    return slot.parts.some(p => p.type === "rackCase") &&
+      slot.parts.some(p => p.type === "serverMobo") &&
+      slot.parts.some(p => p.type === "blade");
+  }
+  return slot.parts.some(p => p.type === "case") &&
+    Boolean(getSlotPsu(slot)) &&
+    isPsuSufficient(slot) &&
+    slot.parts.some(p => p.type === "cpu" || p.type === "gpu");
+}
+
+function checkBreakerOverloads() {
+  state.slots.forEach((slot, idx) => {
+    if (slot.powered && !slot.tripped && slotOutletWatts(slot) > state.outletMaxWatts) {
+      slot.tripped = true;
+      slot.on = false;
+      toast(`⚡ Breaker tripped on Slot ${idx + 1} (${slotOutletWatts(slot)}W > ${state.outletMaxWatts}W)!`);
+    }
+    if (slot.on && !isPsuSufficient(slot)) {
+      slot.on = false;
+      toast(`🔌 Slot ${idx + 1} PSU is too weak for its parts! Install a higher-wattage PSU.`);
+    }
+  });
+}
+
+function sanitizeAndMigrateState(raw) {
+  const migrated = {
+    ...defaultState(),
+    ...raw,
+    cash: typeof raw.cash === "number" ? raw.cash : 25000,
+    crypto: typeof raw.crypto === "number" ? raw.crypto : 0,
+    cryptoPrice: typeof raw.cryptoPrice === "number" ? raw.cryptoPrice : 1200,
+    aiTier: Math.min(Math.max(Number(raw.aiTier) || 0, 0), AI_TIERS.length - 1),
+    roomIdx: Math.min(Math.max(Number(raw.roomIdx) || 0, 0), ROOMS.length - 1),
+    outletMaxWatts: typeof raw.outletMaxWatts === "number" ? raw.outletMaxWatts : 1200,
+    billSecondsLeft: typeof raw.billSecondsLeft === "number" ? raw.billSecondsLeft : 60,
+    inventory: Array.isArray(raw.inventory) ? raw.inventory.map(p => ({ ...p, uid: p.uid || makeUid() })) : [],
+    slots: Array.isArray(raw.slots) ? raw.slots : [],
+  };
+
+  const targetSlots = ROOMS[migrated.roomIdx].slots;
+  while (migrated.slots.length < targetSlots) {
+    migrated.slots.push({ isRack: false, parts: [], powered: false, ethernet: false, on: false, tripped: false });
+  }
+
+  let movedCount = 0;
+  while (migrated.slots.length > targetSlots) {
+    const extraSlot = migrated.slots.pop();
+    if (Array.isArray(extraSlot.parts)) {
+      extraSlot.parts.forEach(p => { migrated.inventory.push(p); movedCount++; });
+    }
+  }
+
+  migrated.slots.forEach(slot => {
+    slot.parts = Array.isArray(slot.parts) ? slot.parts : [];
+    slot.tripped = Boolean(slot.tripped);
+    const kept = [];
+
+    if (slot.isRack) {
+      let rackCount = 0, moboCount = 0, bladeCount = 0;
+      for (const p of slot.parts) {
+        if (p.type === "rackCase" && rackCount < PART_LIMITS.rackCase) {
+          rackCount++; kept.push(p);
+        } else if (p.type === "serverMobo" && moboCount < PART_LIMITS.serverMobo) {
+          moboCount++; kept.push(p);
+        } else if (p.type === "blade" && bladeCount < PART_LIMITS.blade) {
+          bladeCount++; kept.push(p);
+        } else {
+          migrated.inventory.push({ ...p, uid: p.uid || makeUid() });
+          movedCount++;
+        }
+      }
+      if (rackCount === 0) slot.isRack = false;
+    } else {
+      const counts = { case: 0, cpu: 0, psu: 0, ram: 0, nvme: 0, gpu: 0 };
+      const candidates = [];
+      for (const p of slot.parts) {
+        const lim = PART_LIMITS[p.type] || 0;
+        if (lim > 0 && counts[p.type] < lim) {
+          counts[p.type]++;
+          candidates.push(p);
+        } else {
+          migrated.inventory.push({ ...p, uid: p.uid || makeUid() });
+          movedCount++;
+        }
+      }
+      if (!candidates.some(p => p.type === "case")) {
+        for (const p of candidates) {
+          migrated.inventory.push(p);
+          movedCount++;
+        }
+      } else {
+        kept.push(...candidates);
+      }
+    }
+
+    slot.parts = kept;
+    if (!canTurnOn(slot)) slot.on = false;
+  });
+
+  if (movedCount > 0) toast(`Moved ${movedCount} extra part(s) into Owned Bag.`);
+  return migrated;
+}
+
+function saveLocal() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.cash === "number" && Array.isArray(parsed.slots)) {
+        state = sanitizeAndMigrateState(parsed);
+        saveLocal();
+      }
+    }
+  } catch (e) {}
+}
+
+window.loadGame = function(data) {
+  if (data && typeof data.cash === "number" && Array.isArray(data.slots)) {
+    state = sanitizeAndMigrateState(data);
+    saveLocal();
+    renderAll();
+  }
+};
+
+document.querySelectorAll(".tab").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    currentTab = t.dataset.tab;
+    shopFilter = "all";
+    renderFilterBar();
+    renderSide();
+  };
+});
+
+function renderFilterBar() {
+  const bar = document.getElementById("filterBar");
+  if (currentTab !== "shop") {
+    bar.style.display = "none";
+    bar.innerHTML = "";
+    return;
+  }
+  bar.style.display = "flex";
+  const filters = ["all", "case", "cpu", "gpu", "ram", "nvme", "psu"];
+  bar.innerHTML = filters.map(f =>
+    `<button class="filter-btn ${shopFilter === f ? "active" : ""}" onclick="setShopFilter('${f}')">${f.toUpperCase()}</button>`
+  ).join("");
+}
+
+function setShopFilter(f) {
+  shopFilter = f;
+  renderFilterBar();
+  renderSide();
+}
+
+function renderSide() {
+  const el = document.getElementById("sideContent");
+  document.getElementById("ownedCount").textContent = state.inventory.length;
+  el.innerHTML = "";
+
+  if (currentTab === "shop") {
+    const items = shopFilter === "all" ? PARTS_CATALOG : PARTS_CATALOG.filter(p => p.type === shopFilter);
+    items.forEach(item => {
+      const limit = PART_LIMITS[item.type] || 1;
+      const spec = item.type === "psu"
+        ? `Draws ${item.watts}W • Supports up to ${item.maxWatts}W load`
+        : `${item.type.toUpperCase()} • Max ${limit}/PC • ${item.watts}W load ${item.hash ? "• +" + item.hash.toLocaleString() + " H/s" : ""}`;
+      const d = document.createElement("div");
+      d.className = "card";
+      d.innerHTML = `
+        <div class="card-title"><span>${item.name}</span><span>${fmt(item.price)}</span></div>
+        <div class="card-sub">${spec}</div>
+        <div class="card-actions">
+          <button class="primary" ${state.cash < item.price ? "disabled" : ""} onclick="buyItem('${item.id}', false)">Buy</button>
+        </div>
+      `;
+      el.appendChild(d);
+    });
+  } else if (currentTab === "owned") {
+    if (state.inventory.length === 0) {
+      el.innerHTML = `<div class="card"><div class="card-sub" style="margin:0;">Bag is empty. Buy parts or remove them from a PC/rack.</div></div>`;
+      return;
+    }
+    state.inventory.forEach(p => {
+      const sellVal = Math.floor((p.price || 1000) * 0.75);
+      const spec = p.type === "psu"
+        ? `Draws ${p.watts}W • Max ${p.maxWatts}W load`
+        : `${p.watts || 0}W load ${p.hash ? "• +" + p.hash.toLocaleString() + " H/s" : ""}`;
+      const d = document.createElement("div");
+      d.className = "card draggable-part";
+      d.draggable = true;
+      d.ondragstart = e => e.dataTransfer.setData("text/plain", p.uid);
+      d.innerHTML = `
+        <div class="card-title"><span>${p.name}</span><span style="color:#38bdf8;">${p.type.toUpperCase()}</span></div>
+        <div class="card-sub">${spec} • Drag into slot</div>
+        <div class="card-actions">
+          <button class="amber" onclick="sellPart('${p.uid}')">Sell (+${fmt(sellVal)})</button>
+        </div>
+      `;
+      el.appendChild(d);
+    });
+  } else if (currentTab === "servers") {
+    SERVER_CATALOG.forEach(item => {
+      const locked = state.roomIdx < item.minRoom;
+      const hint = item.type === "rackCase" ? "Rack case (needs Server Mobo)"
+        : item.type === "serverMobo" ? "Fits inside Rack Case only"
+        : "Fits inside Server Mobo";
+      const d = document.createElement("div");
+      d.className = "card";
+      d.innerHTML = `
+        <div class="card-title"><span>${item.name}</span><span>${fmt(item.price)}</span></div>
+        <div class="card-sub">${ROOMS[item.minRoom].name}+ • ${item.watts}W ${item.hash ? "• +" + item.hash.toLocaleString() + " H/s" : "• " + hint}</div>
+        <div class="card-actions">
+          <button class="primary" ${locked || state.cash < item.price ? "disabled" : ""} onclick="buyItem('${item.id}', true)">
+            ${locked ? "Locked" : "Buy"}
+          </button>
+        </div>
+      `;
+      el.appendChild(d);
+    });
+
+    const roomHeader = document.createElement("div");
+    roomHeader.style.cssText = "font-size:11px;font-weight:800;color:#94a3b8;margin-top:6px;";
+    roomHeader.textContent = "REAL ESTATE UPGRADES";
+    el.appendChild(roomHeader);
+
+    ROOMS.forEach((r, idx) => {
+      const owned = idx <= state.roomIdx;
+      const d = document.createElement("div");
+      d.className = "card";
+      d.innerHTML = `
+        <div class="card-title"><span>${r.name}</span><span>${owned ? "OWNED" : fmt(r.price)}</span></div>
+        <div class="card-sub">${r.slots} Slots</div>
+        <div class="card-actions">
+          <button class="green" ${owned || state.cash < r.price ? "disabled" : ""} onclick="buyRoom(${idx})">
+            ${owned ? "Current/Owned" : "Buy Place"}
+          </button>
+        </div>
+      `;
+      el.appendChild(d);
+    });
+  } else if (currentTab === "crypto") {
+    const autoSellCost = 15000000000;
+    const d = document.createElement("div");
+    d.className = "card";
+    d.innerHTML = `
+      <div class="card-title"><span>Market Price</span><span style="color:#4ade80;">${fmt(state.cryptoPrice)} / coin</span></div>
+      <div class="card-sub">Hold: <strong>${state.crypto.toFixed(6)}</strong> coins (~${fmt(state.crypto * state.cryptoPrice)})<br>Watch market swings and sell high!</div>
+      <div class="card-actions">
+        <button class="green" ${state.crypto <= 0 ? "disabled" : ""} onclick="sellAllCrypto()">Sell All (${fmt(state.crypto * state.cryptoPrice)})</button>
+      </div>
+    `;
+    el.appendChild(d);
+
+    const autoCard = document.createElement("div");
+    autoCard.className = "card";
+    autoCard.innerHTML = `
+      <div class="card-title"><span>Auto-Sell Bot</span><span>${state.autoSellEnabled ? "ACTIVE" : fmt(autoSellCost)}</span></div>
+      <div class="card-sub">Auto-sells all crypto when price ≥ target.</div>
+      ${state.autoSellEnabled ? `
+        <div class="card-actions">
+          <input id="autoSellTargetInput" type="number" value="${state.autoSellTarget}" style="width:120px;padding:5px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:11px;" onchange="state.autoSellTarget = Math.max(1, Number(this.value) || 1); saveLocal();" />
+          <span style="font-size:11px;color:#94a3b8;">Target ($)</span>
+        </div>
+      ` : `
+        <div class="card-actions">
+          <button class="purple" ${state.cash < autoSellCost ? "disabled" : ""} onclick="buyAutoSell(${autoSellCost})">Unlock Auto-Sell (${fmt(autoSellCost)})</button>
+        </div>
+      `}
+    `;
+    el.appendChild(autoCard);
+  } else if (currentTab === "ai") {
+    const cur = AI_TIERS[state.aiTier];
+    const next = AI_TIERS[state.aiTier + 1];
+    const raw = state.slots.reduce((sum, s) => sum + slotRawHash(s), 0);
+
+    const info = document.createElement("div");
+    info.className = "card";
+    info.innerHTML = `
+      <div class="card-title"><span>${cur.name}</span></div>
+      <div class="card-sub">
+        Raw Rig Hash: <strong>${raw.toLocaleString()} H/s</strong><br>
+        AI Throughput Cap: <strong>${cur.capHash === Infinity ? "Unlimited" : cur.capHash.toLocaleString() + " H/s"}</strong><br>
+        Active Hash: <strong style="color:#38bdf8;">${effectiveHash().toLocaleString()} H/s</strong>
+      </div>
+      ${next ? `
+        <button class="purple" style="width:100%;" ${state.cash < next.trainCost ? "disabled" : ""} onclick="trainAI()">
+          Train to ${next.name} (${fmt(next.trainCost)})
+        </button>
+      ` : `<div style="color:#4ade80;font-weight:700;font-size:11px;">Max Mining AI Tier Reached!</div>`}
+    `;
+    el.appendChild(info);
+  } else if (currentTab === "breaker") {
+    const upgradeCost = Math.floor(state.outletMaxWatts * 950);
+    const boxCard = document.createElement("div");
+    boxCard.className = "card";
+    boxCard.innerHTML = `
+      <div class="card-title"><span>Breaker Box</span><span>${state.outletMaxWatts.toLocaleString()}W / Outlet</span></div>
+      <div class="card-sub">
+        Next bill in: <strong>${state.billSecondsLeft}s</strong><br>
+        Last bill: <strong>${fmt(state.lastBillAmount)}</strong>
+      </div>
+      <button class="primary" style="width:100%;" ${state.cash < upgradeCost ? "disabled" : ""} onclick="upgradeBreaker(${upgradeCost})">
+        Upgrade Outlets to ${(state.outletMaxWatts + 1500).toLocaleString()}W (${fmt(upgradeCost)})
+      </button>
+    `;
+    el.appendChild(boxCard);
+
+    state.slots.forEach((slot, idx) => {
+      const w = slotOutletWatts(slot);
+      const pct = state.outletMaxWatts > 0 ? Math.round((w / state.outletMaxWatts) * 100) : 0;
+      const isNearMax = !slot.tripped && pct >= 90;
+      const statusColor = slot.tripped ? "#f87171" : isNearMax ? "#fbbf24" : "#4ade80";
+      const statusText = slot.tripped ? "TRIPPED" : isNearMax ? `NEAR MAX (${pct}%)` : "OK";
+
+      const d = document.createElement("div");
+      d.className = "card";
+      d.innerHTML = `
+        <div class="card-title">
+          <span>Slot ${idx + 1} Outlet</span>
+          <span style="color:${statusColor}">${statusText}</span>
+        </div>
+        <div class="card-sub">
+          Outlet Draw: <strong>${w.toLocaleString()}W</strong> / ${state.outletMaxWatts.toLocaleString()}W (${pct}%) • PC Load: <strong>${slotComponentWatts(slot).toLocaleString()}W</strong>
+          ${isNearMax ? `<br><span style="color:#fbbf24;">⚠️ At ${pct}% capacity — upgrade your outlets soon!</span>` : ""}
+        </div>
+        ${slot.tripped ? `<button class="amber" onclick="resetBreaker(${idx})">Reset Breaker</button>` : ""}
+      `;
+      el.appendChild(d);
+    });
+  }
+}
+
+function buyItem(id, isServer) {
+  const src = isServer ? SERVER_CATALOG : PARTS_CATALOG;
+  const item = src.find(x => x.id === id);
+  if (!item || state.cash < item.price) return;
+  state.cash -= item.price;
+  state.inventory.push({ ...item, uid: makeUid() });
+  saveLocal();
+  renderAll();
+}
+
+function sellPart(uid) {
+  const idx = state.inventory.findIndex(p => p.uid === uid);
+  if (idx === -1) return;
+  const part = state.inventory[idx];
+  state.cash += Math.floor((part.price || 1000) * 0.75);
+  state.inventory.splice(idx, 1);
+  saveLocal();
+  renderAll();
+}
+
+function removePartFromSlot(slotIdx, uid) {
+  const slot = state.slots[slotIdx];
+  const idx = slot.parts.findIndex(p => p.uid === uid);
+  if (idx === -1) return;
+  const part = slot.parts[idx];
+
+  if (part.type === "case" && slot.parts.length > 1) return toast("Remove installed PC parts before removing the case!");
+  if (part.type === "rackCase") {
+    if (slot.parts.length > 1) return toast("Remove motherboard and blades before removing the rack case!");
+    slot.isRack = false;
+  }
+  if (part.type === "serverMobo" && slot.parts.some(p => p.type === "blade")) {
+    return toast("Remove server blades before removing the server motherboard!");
+  }
+
+  slot.parts.splice(idx, 1);
+  state.inventory.push(part);
+  if (!canTurnOn(slot)) slot.on = false;
+  saveLocal();
+  renderAll();
+}
+
+function buyRoom(idx) {
+  const r = ROOMS[idx];
+  if (idx <= state.roomIdx || state.cash < r.price) return;
+  state.cash -= r.price;
+  state.roomIdx = idx;
+  state = sanitizeAndMigrateState(state);
+  saveLocal();
+  renderAll();
+}
+
+function dropPartIntoSlot(slotIdx, uid) {
+  const invIdx = state.inventory.findIndex(p => p.uid === uid);
+  if (invIdx === -1) return;
+  const part = state.inventory[invIdx];
+  const slot = state.slots[slotIdx];
+
+  if (part.type === "rackCase") {
+    if (slot.parts.length > 0) return toast("Slot must be empty before placing a Rackable Server Case.");
+    slot.isRack = true;
+    slot.parts.push(part);
+    state.inventory.splice(invIdx, 1);
+    saveLocal();
+    renderAll();
+    return;
+  }
+
+  if (part.type === "serverMobo") {
+    if (!slot.isRack) return toast("Server Rack Motherboards only fit inside a Rackable Server Case!");
+    if (slot.parts.some(p => p.type === "serverMobo")) return toast("Rack already has a Server Motherboard (1/1).");
+    slot.parts.push(part);
+    state.inventory.splice(invIdx, 1);
+    saveLocal();
+    renderAll();
+    return;
+  }
+
+  if (part.type === "blade") {
+    if (!slot.isRack) return toast("Server blades only fit inside a Rackable Server Case!");
+    if (!slot.parts.some(p => p.type === "serverMobo")) return toast("Install a Server Rack Motherboard first!");
+    const bladeCount = slot.parts.filter(p => p.type === "blade").length;
+    if (bladeCount >= PART_LIMITS.blade) return toast("Max 4 server blades per rack.");
+    slot.parts.push(part);
+    state.inventory.splice(invIdx, 1);
+    checkBreakerOverloads();
+    saveLocal();
+    renderAll();
+    return;
+  }
+
+  if (slot.isRack) return toast("PC parts cannot go inside a Rackable Server Case.");
+  const hasCase = slot.parts.some(p => p.type === "case");
+  if (part.type !== "case" && !hasCase) return toast("Drag a PC Case into this slot first!");
+
+  const limit = PART_LIMITS[part.type] || 1;
+  const currentCount = slot.parts.filter(p => p.type === part.type).length;
+  if (currentCount >= limit) return toast(`Max ${part.type.toUpperCase()}s reached (${limit}/${limit}).`);
+
+  slot.parts.push(part);
+  state.inventory.splice(invIdx, 1);
+  checkBreakerOverloads();
+  saveLocal();
+  renderAll();
+}
+
+function togglePower(slotIdx) {
+  const slot = state.slots[slotIdx];
+  if (slot.tripped) return toast("Outlet breaker is TRIPPED! Reset it in the Box tab.");
+  if (!slot.on) {
+    if (!slot.powered || !slot.ethernet) {
+      return toast("Connect both Power [P] and Ethernet [E] first!");
+    }
+    if (!slot.isRack && !getSlotPsu(slot)) {
+      return toast("Install a PSU first!");
+    }
+    if (!slot.isRack && !isPsuSufficient(slot)) {
+      const psu = getSlotPsu(slot);
+      return toast(`PSU (${psu.maxWatts || psu.watts}W) is too weak for ${slotComponentWatts(slot)}W of PC parts!`);
+    }
+    if (slotOutletWatts(slot) > state.outletMaxWatts) {
+      checkBreakerOverloads();
+      return;
+    }
+    if (!canTurnOn(slot)) {
+      return toast(slot.isRack
+        ? "Need Rack Case + Server Mobo + Blade!"
+        : "Need Case + PSU + CPU/GPU!");
+    }
+  }
+  slot.on = !slot.on;
+  checkBreakerOverloads();
+  saveLocal();
+  renderAll();
+}
+
+function trainAI() {
+  const next = AI_TIERS[state.aiTier + 1];
+  if (!next || state.cash < next.trainCost) return;
+  state.cash -= next.trainCost;
+  state.aiTier += 1;
+  toast(`🧠 Trained ${next.name}!`);
+  saveLocal();
+  renderAll();
+}
+
+function sellAllCrypto() {
+  if (state.crypto <= 0) return;
+  const earned = state.crypto * state.cryptoPrice;
+  state.cash += earned;
+  state.crypto = 0;
+  toast(`💰 Sold crypto for ${fmt(earned)}!`);
+  saveLocal();
+  renderAll();
+}
+
+function buyAutoSell(cost) {
+  if (state.autoSellEnabled || state.cash < cost) return;
+  state.cash -= cost;
+  state.autoSellEnabled = true;
+  toast("🤖 Auto-Sell Bot unlocked!");
+  saveLocal();
+  renderAll();
+}
+
+function upgradeBreaker(cost) {
+  if (state.cash < cost) return;
+  state.cash -= cost;
+  state.outletMaxWatts += 1500;
+  saveLocal();
+  renderAll();
+}
+
+function resetBreaker(idx) {
+  state.slots[idx].tripped = false;
+  checkBreakerOverloads();
+  saveLocal();
+  renderAll();
+}
+
+function getElementCenter(id) {
+  const el = document.getElementById(id);
+  const container = document.getElementById("stageContainer");
+  if (!el || !container) return null;
+  const r = el.getBoundingClientRect();
+  const c = container.getBoundingClientRect();
+  return { x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2 };
+}
+
+function wireCostBetween(id1, id2, type) {
+  const p1 = getElementCenter(id1);
+  const p2 = getElementCenter(id2);
+  if (!p1 || !p2) return 1200;
+  const distPx = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+  const meters = Math.max(1, Math.round(distPx / 45));
+  return meters * (type === "pwr" ? 1200 : 1800);
+}
+
+function setWireMode(mode) {
+  wireMode = mode;
+  selectedPort = null;
+  const pill = document.getElementById("modePill");
+  if (mode === "pwr") {
+    pill.textContent = "Mode: Power Wire [P] — Click outlet & PC port";
+    pill.className = "mode-pill pwr";
+  } else if (mode === "eth") {
+    pill.textContent = "Mode: Ethernet Wire [E] — Click Router & PC port";
+    pill.className = "mode-pill eth";
+  } else {
+    pill.textContent = "Mode: Build / Drag Parts";
+    pill.className = "mode-pill";
+  }
+  renderSlots();
+  drawWires();
+}
+
+function handlePortClick(kind, slotIdx, type) {
+  if (!wireMode) setWireMode(type);
+  if (wireMode !== type) return;
+
+  if (!selectedPort) {
+    selectedPort = { kind, slotIdx, type };
+    renderSlots();
+    return;
+  }
+
+  if (type === "pwr") {
+    const validPair =
+      (selectedPort.kind === "outlet" && kind === "rig" && selectedPort.slotIdx === slotIdx) ||
+      (selectedPort.kind === "rig" && kind === "outlet" && selectedPort.slotIdx === slotIdx);
+    if (validPair && !state.slots[slotIdx].powered) {
+      const cost = wireCostBetween(`outPwr_${slotIdx}`, `rigPwr_${slotIdx}`, "pwr");
+      if (state.cash < cost) return toast(`Need ${fmt(cost)} for power cable length!`);
+      state.cash -= cost;
+      state.slots[slotIdx].powered = true;
+      checkBreakerOverloads();
+      toast(`Connected power cable (${fmt(cost)})`);
+    }
+  } else if (type === "eth") {
+    const targetIdx = selectedPort.kind === "router" ? slotIdx : (kind === "router" ? selectedPort.slotIdx : null);
+    if (targetIdx !== null && !state.slots[targetIdx].ethernet) {
+      const cost = wireCostBetween("routerPort", `rigEth_${targetIdx}`, "eth");
+      if (state.cash < cost) return toast(`Need ${fmt(cost)} for ethernet cable length!`);
+      state.cash -= cost;
+      state.slots[targetIdx].ethernet = true;
+      toast(`Connected ethernet cable (${fmt(cost)})`);
+    }
+  }
+
+  selectedPort = null;
+  saveLocal();
+  renderAll();
+}
+
+document.getElementById("btnSpeed").onclick = () => {
+  speed = speed === 1 ? 5 : 1;
+  document.getElementById("btnSpeed").textContent = `Speed: ${speed}x`;
+};
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (k === "p") setWireMode("pwr");
+  if (k === "e") setWireMode("eth");
+  if (k === "escape") setWireMode(null);
+  if (k === "f") document.getElementById("btnSpeed").click();
+});
+
+function renderVisualChassis(slot, idx) {
+  if (slot.isRack) {
+    const rackCase = slot.parts.find(p => p.type === "rackCase");
+    const mobo = slot.parts.find(p => p.type === "serverMobo");
+    const blades = slot.parts.filter(p => p.type === "blade");
+
+    let rows = "";
+    for (let b = 0; b < PART_LIMITS.blade; b++) {
+      const blade = blades[b];
+      if (blade) {
+        rows += `
+          <div class="blade-slot filled">
+            <span>${blade.name}</span>
+            <span style="display:flex;align-items:center;gap:5px;">
+              <span class="blade-led"></span>
+              <span class="rm-btn" title="Remove blade" onclick="removePartFromSlot(${idx}, '${blade.uid}')">×</span>
+            </span>
+          </div>`;
+      } else {
+        rows += `<div class="blade-slot"><span>Empty Blade Bay</span><span class="blade-led"></span></div>`;
+      }
+    }
+    return `
+      <div class="rack-chassis">
+        ${rackCase ? `<div class="case-rm" title="Remove rack case" onclick="removePartFromSlot(${idx}, '${rackCase.uid}')">Rack ×</div>` : ""}
+        <div class="server-mobo-box">
+          <span>${mobo ? mobo.name : "No Server Mobo"}</span>
+          ${mobo ? `<span class="rm-btn" onclick="removePartFromSlot(${idx}, '${mobo.uid}')">×</span>` : ""}
+        </div>
+        ${rows}
+      </div>`;
+  }
+
+  const pcCase = slot.parts.find(p => p.type === "case");
+  if (!pcCase) {
+    return `<div class="pc-chassis no-case">Drag a <strong>PC Case</strong><br>or <strong>Rackable Server Case</strong> here</div>`;
+  }
+
+  const cpu = slot.parts.find(p => p.type === "cpu");
+  const rams = slot.parts.filter(p => p.type === "ram");
+  const nvmes = slot.parts.filter(p => p.type === "nvme");
+  const gpus = slot.parts.filter(p => p.type === "gpu");
+  const psu = getSlotPsu(slot);
+  const loadW = slotComponentWatts(slot);
+  const psuCap = psu ? (psu.maxWatts || psu.watts || 0) : 0;
+  const underpowered = psu && loadW > psuCap;
+
+  const ramHtml = [0, 1].map(i => {
+    const r = rams[i];
+    return r
+      ? `<div class="ram-stick filled" title="${r.name}"><span class="rm-btn" style="font-size:8px;margin-bottom:1px;" onclick="removePartFromSlot(${idx}, '${r.uid}')">×</span></div>`
+      : `<div class="ram-stick"></div>`;
+  }).join("");
+
+  const nvmeHtml = [0, 1].map(i => {
+    const n = nvmes[i];
+    return n
+      ? `<div class="nvme-stick filled"><span>${n.name.split(" ")[0]}</span><span class="rm-btn" style="font-size:9px;" onclick="removePartFromSlot(${idx}, '${n.uid}')">×</span></div>`
+      : `<div class="nvme-stick"><span>NVMe ${i + 1}</span></div>`;
+  }).join("");
+
+  const gpuHtml = [0, 1].map(i => {
+    const g = gpus[i];
+    return g
+      ? `<div class="gpu-card filled"><span>${g.name}</span><span class="rm-btn" onclick="removePartFromSlot(${idx}, '${g.uid}')">×</span></div>`
+      : `<div class="gpu-card"><span>GPU Slot ${i + 1}</span></div>`;
+  }).join("");
+
+  return `
+    <div class="pc-chassis has-case">
+      <div class="rgb-bar"></div>
+      <div class="case-rm" title="Remove case" onclick="removePartFromSlot(${idx}, '${pcCase.uid}')">Case ×</div>
+      <div class="pc-interior">
+        <div class="mobo">
+          <div class="mobo-top">
+            <div class="cpu-socket ${cpu ? "filled" : ""}">
+              ${cpu ? `<div class="cpu-fan"></div><span style="font-size:7px;">${cpu.name.split(" ")[0]} <span class="rm-btn" style="font-size:8px;" onclick="removePartFromSlot(${idx}, '${cpu.uid}')">×</span></span>` : "CPU"}
+            </div>
+            <div class="ram-slots">${ramHtml}</div>
+          </div>
+          <div class="nvme-row">${nvmeHtml}</div>
+          <div class="gpu-bay">${gpuHtml}</div>
+        </div>
+        <div class="psu-shroud ${psu ? "filled" : ""} ${underpowered ? "underpowered" : ""}">
+          <span>${psu ? `${psu.name} (${loadW}/${psuCap}W)` : `PSU Bay (Need ${loadW}W)`}</span>
+          ${psu ? `<span class="rm-btn" onclick="removePartFromSlot(${idx}, '${psu.uid}')">×</span>` : ""}
+        </div>
+      </div>
+      <div class="front-fans">
+        <div class="fan"></div>
+        <div class="fan"></div>
+        <div class="fan"></div>
+      </div>
+    </div>`;
+}
+
+function renderSlots() {
+  const stage = document.getElementById("stageContainer");
+  stage.className = `canvas-container room-bg-${state.roomIdx}`;
+  document.getElementById("garageDecor").style.display = state.roomIdx === 0 ? "block" : "none";
+
+  const grid = document.getElementById("slotsGrid");
+  grid.innerHTML = "";
+  state.slots.forEach((slot, idx) => {
+    const wrap = document.createElement("div");
+    wrap.className = "slot-wrap";
+
+    const bay = document.createElement("div");
+    bay.className = "rig-bay" + (slot.on ? " running" : "") + (slot.tripped ? " tripped" : "");
+    bay.ondragover = e => { e.preventDefault(); bay.classList.add("drag-over"); };
+    bay.ondragleave = () => bay.classList.remove("drag-over");
+    bay.ondrop = e => {
+      e.preventDefault();
+      bay.classList.remove("drag-over");
+      const uid = e.dataTransfer.getData("text/plain");
+      if (uid) dropPartIntoSlot(idx, uid);
+    };
+
+    const pSel = selectedPort && selectedPort.kind === "rig" && selectedPort.slotIdx === idx && selectedPort.type === "pwr";
+    const eSel = selectedPort && selectedPort.kind === "rig" && selectedPort.slotIdx === idx && selectedPort.type === "eth";
+
+    bay.innerHTML = `
+      <div class="rig-header">
+        <span>${slot.isRack ? "SERVER RACK" : "SLOT " + (idx + 1)} (${slotComponentWatts(slot)}W load)</span>
+        <span style="color:${slot.tripped ? "#f87171" : slot.on ? "#4ade80" : "#94a3b8"}">
+          ${slot.tripped ? "TRIPPED" : slot.on ? slotRawHash(slot).toLocaleString() + " H/s" : "OFF"}
+        </span>
+      </div>
+      ${renderVisualChassis(slot, idx)}
+      <div class="rig-controls">
+        <div style="display:flex;gap:5px;">
+          <div class="port pwr ${slot.powered ? "connected" : ""} ${pSel ? "selected" : ""}" id="rigPwr_${idx}" title="PC Power Port" onclick="handlePortClick('rig', ${idx}, 'pwr')">P</div>
+          <div class="port eth ${slot.ethernet ? "connected" : ""} ${eSel ? "selected" : ""}" id="rigEth_${idx}" title="PC Ethernet Port" onclick="handlePortClick('rig', ${idx}, 'eth')">E</div>
+        </div>
+        <button class="${slot.on ? "danger" : "green"}" style="padding:4px 10px;font-size:11px;" onclick="togglePower(${idx})">
+          ${slot.on ? "Power Off" : "Power On"}
+        </button>
+      </div>
+    `;
+
+    const oSel = selectedPort && selectedPort.kind === "outlet" && selectedPort.slotIdx === idx;
+    const drawW = slotOutletWatts(slot);
+    const usageRatio = state.outletMaxWatts > 0 ? drawW / state.outletMaxWatts : 0;
+    const isNearMax = !slot.tripped && usageRatio >= 0.9;
+
+    const outlet = document.createElement("div");
+    outlet.className = "outlet" + (slot.tripped ? " tripped" : isNearMax ? " warning" : "");
+    outlet.innerHTML = `
+      <span>${drawW}/${state.outletMaxWatts}W</span>
+      <div class="port pwr ${slot.powered ? "connected" : ""} ${oSel ? "selected" : ""}" id="outPwr_${idx}" title="Wall Outlet" onclick="handlePortClick('outlet', ${idx}, 'pwr')">P</div>
+    `;
+
+    wrap.appendChild(bay);
+    wrap.appendChild(outlet);
+
+    if (isNearMax) {
+      const warn = document.createElement("div");
+      warn.className = "outlet-warn-text";
+      warn.textContent = `⚠️ ${Math.round(usageRatio * 100)}% used — upgrade outlet in Box tab!`;
+      wrap.appendChild(warn);
+    }
+
+    grid.appendChild(wrap);
+  });
+}
+
+function drawWires() {
+  const svg = document.getElementById("wireSvg");
+  svg.innerHTML = "";
+
+  const addCurve = (p1, p2, color) => {
+    if (!p1 || !p2) return;
+    const midY = (p1.y + p2.y) / 2 + 24;
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", `M ${p1.x} ${p1.y} Q ${(p1.x + p2.x) / 2} ${midY} ${p2.x} ${p2.y}`);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", color);
+    path.setAttribute("stroke-width", "3");
+    path.setAttribute("stroke-linecap", "round");
+    svg.appendChild(path);
+  };
+
+  const routerPos = getElementCenter("routerPort");
+  state.slots.forEach((slot, idx) => {
+    if (slot.powered) addCurve(getElementCenter(`outPwr_${idx}`), getElementCenter(`rigPwr_${idx}`), slot.tripped ? "#ef4444" : "#f59e0b");
+    if (slot.ethernet) addCurve(routerPos, getElementCenter(`rigEth_${idx}`), "#38bdf8");
+  });
+}
+
+function renderTop() {
+  document.getElementById("uiCash").textContent = fmt(state.cash);
+  document.getElementById("uiCrypto").textContent = state.crypto.toFixed(6);
+  document.getElementById("uiHash").textContent = effectiveHash().toLocaleString() + " H/s";
+  const sign = approxHashPerSec >= 0 ? "+" : "";
+  document.getElementById("uiHashRate").textContent = `${sign}${Math.round(approxHashPerSec).toLocaleString()} H/s/s`;
+  document.getElementById("uiBillTimer").textContent = `${Math.max(0, Math.ceil(state.billSecondsLeft))}s`;
+}
+
+function renderAll() {
+  renderTop();
+  renderFilterBar();
+  renderSide();
+  renderSlots();
+  requestAnimationFrame(drawWires);
+}
+
+window.addEventListener("resize", drawWires);
+
+setInterval(() => {
+  const dt = 0.25 * speed;
+
+  const drift = (Math.random() - 0.492) * 0.055;
+  state.cryptoPrice = Math.max(300, state.cryptoPrice * (1 + drift));
+
+  const h = effectiveHash();
+  if (h > 0) state.crypto += (h * dt) / 1500000;
+
+  const instRate = (h - lastHashSnapshot) / dt;
+  approxHashPerSec = approxHashPerSec * 0.7 + instRate * 0.3;
+  lastHashSnapshot = h;
+
+  if (state.autoSellEnabled && state.crypto > 0 && state.cryptoPrice >= state.autoSellTarget) {
+    sellAllCrypto();
+  }
+
+  state.billSecondsLeft -= dt;
+  if (state.billSecondsLeft <= 0) {
+    state.billSecondsLeft = 60;
+    const activeWatts = state.slots.reduce((sum, s) => sum + (s.on ? slotOutletWatts(s) : 0), 0);
+    const bill = Math.floor(activeWatts * 1.35);
+    state.lastBillAmount = bill;
+    if (bill > 0) {
+      state.cash -= bill;
+      toast(`⚡ Electricity bill: -${fmt(bill)}`);
+    }
+  }
+
+  if (!hasShownWin && state.cash >= 1e15 && state.roomIdx === ROOMS.length - 1) {
+    hasShownWin = true;
+    document.getElementById("winModal").style.display = "flex";
+  }
+
+  renderTop();
+  if (currentTab === "crypto" || currentTab === "breaker" || currentTab === "ai") renderSide();
+}, 250);
+
+setInterval(saveLocal, 5000);
+
+/* Online Leaderboard */
+document.getElementById("leaderboardOpenBtn").onclick = () => {
+  document.getElementById("leaderboardModal").style.display = "flex";
+  loadLeaderboard();
+};
+
+async function loadLeaderboard() {
+  const statusEl = document.getElementById("lbStatus");
+  const listEl = document.getElementById("lbList");
+  statusEl.style.color = "#94a3b8";
+  statusEl.textContent = "Loading top 10 players...";
+  listEl.innerHTML = "";
+
+  try {
+    const body = { action: "leaderboard" };
+    if (cloudSession.username) body.username = cloudSession.username;
+    if (cloudSession.password) body.password = cloudSession.password;
+
+    const res = await fetch(CLOUD_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+
+    if (!data.ok || !Array.isArray(data.leaderboard)) {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = data.error || "Leaderboard not available yet. Make sure your Apps Script handles action: 'leaderboard'.";
+      return;
+    }
+
+    const top10 = data.leaderboard
+      .map(entry => ({
+        username: String(entry.username || "Player"),
+        cash: Number(entry.cash) || 0
+      }))
+      .sort((a, b) => b.cash - a.cash)
+      .slice(0, 10);
+
+    if (top10.length === 0) {
+      statusEl.style.color = "#94a3b8";
+      statusEl.textContent = "No players on the leaderboard yet.";
+      return;
+    }
+
+    const medal = rank => rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
+    statusEl.style.color = "#4ade80";
+    statusEl.textContent = `Showing top ${top10.length} players by cash.`;
+
+    listEl.innerHTML = top10.map((entry, idx) => {
+      const rank = idx + 1;
+      const isMe = cloudSession.username && entry.username.toLowerCase() === cloudSession.username.toLowerCase();
+      const rankClass = rank <= 3 ? `rank-${rank}` : "";
+      return `
+        <div class="lb-row ${rankClass} ${isMe ? "me" : ""}">
+          <span class="lb-rank">${medal(rank)}</span>
+          <span class="lb-name">${escapeHtml(entry.username)}${isMe ? " (You)" : ""}</span>
+          <span class="lb-cash">${fmt(entry.cash)}</span>
+        </div>
+      `;
+    }).join("");
+  } catch (err) {
+    statusEl.style.color = "#f87171";
+    statusEl.textContent = "Network error while loading leaderboard.";
+  }
+}
+
+document.getElementById("cloudAuthOpenBtn").onclick = () => {
+  document.getElementById("cloudAuthModal").style.display = "flex";
+};
+
+function cloudSignOut() {
+  cloudSession = { username: null, password: null };
+  document.getElementById("cloudSaveBtn").disabled = true;
+  document.getElementById("cloudSignOutBtn").disabled = true;
+  document.getElementById("cloudAuthOpenBtn").textContent = "☁️ Sign In / Cloud Save";
+  document.getElementById("cloudStatus").style.color = "#94a3b8";
+  document.getElementById("cloudStatus").textContent = "Signed out.";
+}
+
+async function cloudAction(action) {
+  const statusEl = document.getElementById("cloudStatus");
+  const username = cloudSession.username || document.getElementById("cloudUser").value.trim();
+  const password = cloudSession.password || document.getElementById("cloudPass").value;
+
+  if (action !== "save") {
+    if (username.length < 3) {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = "Username must be at least 3 characters.";
+      return;
+    }
+    if (!/^\d{5,}$/.test(password)) {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = "PIN must be numbers only and at least 5 digits.";
+      return;
+    }
+  }
+
+  statusEl.style.color = "#94a3b8";
+  statusEl.textContent = "Connecting to Google Sheets...";
+
+  try {
+    const payload = { action, username, password };
+    if (action === "save" || action === "register") payload.saveData = state;
+
+    const res = await fetch(CLOUD_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    if (!data.ok) {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = data.error || "Something went wrong.";
+      return;
+    }
+
+    cloudSession = { username: data.username || username, password };
+    document.getElementById("cloudSaveBtn").disabled = false;
+    document.getElementById("cloudSignOutBtn").disabled = false;
+    document.getElementById("cloudAuthOpenBtn").textContent = `☁️ ${cloudSession.username}`;
+
+    if (action === "login" && data.saveData) {
+      window.loadGame(data.saveData);
+      statusEl.style.color = "#4ade80";
+      statusEl.textContent = `Signed in as ${cloudSession.username}. Save loaded!`;
+    } else {
+      statusEl.style.color = "#4ade80";
+      statusEl.textContent = data.message || `Signed in as ${cloudSession.username}.`;
+    }
+  } catch (err) {
+    statusEl.style.color = "#f87171";
+    statusEl.textContent = "Network error. Check your Web App URL deployment.";
+  }
+}
+
+setInterval(() => {
+  if (cloudSession.username && document.getElementById("cloudAutoSave").checked) {
+    cloudAction("save");
+  }
+}, 30000);
+
+// Ensure win modal never displays on initial load
+document.getElementById("winModal").style.display = "none";
+loadLocal();
+if (state.cash >= 1e15 && state.roomIdx === ROOMS.length - 1) {
+  hasShownWin = true;
+}
+lastHashSnapshot = effectiveHash();
+renderAll();
+</script>
+</body>
+</html>
